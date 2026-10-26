@@ -10,33 +10,102 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DecouverteRouteImport } from './routes/decouverte'
+import { Route as LogementRouteImport } from './routes/logement'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as UniversitesRouteImport } from './routes/universites'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DecouverteRoute = DecouverteRouteImport.update({
+  id: '/decouverte',
+  path: '/decouverte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogementRoute = LogementRouteImport.update({
+  id: '/logement',
+  path: '/logement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UniversitesRoute = UniversitesRouteImport.update({
+  id: '/universites',
+  path: '/universites',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/decouverte': typeof DecouverteRoute
+  '/logement': typeof LogementRoute
+  '/services': typeof ServicesRoute
+  '/universites': typeof UniversitesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/decouverte': typeof DecouverteRoute
+  '/logement': typeof LogementRoute
+  '/services': typeof ServicesRoute
+  '/universites': typeof UniversitesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/contact': typeof ContactRoute
+  '/decouverte': typeof DecouverteRoute
+  '/logement': typeof LogementRoute
+  '/services': typeof ServicesRoute
+  '/universites': typeof UniversitesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/contact'
+    | '/decouverte'
+    | '/logement'
+    | '/services'
+    | '/universites'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/contact'
+    | '/decouverte'
+    | '/logement'
+    | '/services'
+    | '/universites'
+  id:
+    | '__root__'
+    | '/'
+    | '/contact'
+    | '/decouverte'
+    | '/logement'
+    | '/services'
+    | '/universites'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ContactRoute: typeof ContactRoute
+  DecouverteRoute: typeof DecouverteRoute
+  LogementRoute: typeof LogementRoute
+  ServicesRoute: typeof ServicesRoute
+  UniversitesRoute: typeof UniversitesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +117,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/decouverte': {
+      id: '/decouverte'
+      path: '/decouverte'
+      fullPath: '/decouverte'
+      preLoaderRoute: typeof DecouverteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logement': {
+      id: '/logement'
+      path: '/logement'
+      fullPath: '/logement'
+      preLoaderRoute: typeof LogementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/universites': {
+      id: '/universites'
+      path: '/universites'
+      fullPath: '/universites'
+      preLoaderRoute: typeof UniversitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContactRoute: ContactRoute,
+  DecouverteRoute: DecouverteRoute,
+  LogementRoute: LogementRoute,
+  ServicesRoute: ServicesRoute,
+  UniversitesRoute: UniversitesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
