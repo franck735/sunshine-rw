@@ -1,26 +1,33 @@
-# Sunshine Rw
+# Murakaza — fonctionnement local
 
-hey
+Murakaza fonctionne sans Supabase ni serveur de données. Les comptes, dossiers,
+échanges et notifications sont conservés dans `localStorage`; les fichiers sont
+enregistrés dans IndexedDB. La session est isolée par onglet. Ouvrez un nouvel
+onglet pour vous connecter avec un autre rôle sur le même appareil.
 
-This project was built with [Lovable](https://lovable.dev).
+Il existe trois espaces : super administrateur, administrateur et utilisateur.
+Un administrateur ne peut prendre qu’un dossier disponible ou déjà attribué à
+son compte. La conversation est accessible uniquement au demandeur et au
+traitant assigné. Un compte rendu est requis à chaque mise à jour; un dossier ne
+peut être finalisé sans livrable joint.
 
-**Live app**: https://sunshine-rw.lovable.app
+## Comptes locaux préchargés
 
-## Build with Lovable
+- Super administrateur : `francknyengele735@gmail.com`
+- Administrateurs : `admin1@gmail.com`, `admin2@gmail.com`
+- Utilisateur : `utilisateur@gmail.com`
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/77ecfd48-eea7-49a0-8d03-b721ea1e395c).
+Les mots de passe initiaux sont ceux communiqués par le propriétaire. Le
+navigateur enregistre des condensats PBKDF2, jamais les mots de passe en clair.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Les données restent propres à un navigateur et à une adresse locale. Elles ne
+sont ni synchronisées entre appareils ni restaurées après l’effacement des
+données du site. Les rôles locaux servent à séparer les espaces de cette
+installation ; ils ne résistent pas à une personne qui contrôle le navigateur.
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Démarrer
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```

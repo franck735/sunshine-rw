@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { BRAND } from "@/lib/data";
 import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/integrations/supabase/client";
+import { localPlatform } from "@/lib/local-platform";
 
 const nav = [
   { to: "/universites", label: "Universités" },
@@ -15,14 +15,14 @@ const nav = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isSuperAdmin } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
   async function signOut() {
     setOpen(false);
     await qc.cancelQueries();
     qc.clear();
-    await supabase.auth.signOut();
+    await localPlatform.signOut();
     navigate({ to: "/auth", replace: true });
   }
   return (
@@ -42,8 +42,7 @@ export function SiteHeader() {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
-              {isAdmin && <Link to="/admin" className="text-sm font-medium text-muted-foreground hover:text-foreground">Admin</Link>}
-              <Link to="/espace" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">Mon espace</Link>
+              <Link to={isAdmin ? "/admin" : "/espace"} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">{isSuperAdmin ? "Super admin" : isAdmin ? "Administration" : "Mon espace"}</Link>
               <button onClick={signOut} className="text-sm text-muted-foreground hover:text-foreground">Déconnexion</button>
             </>
           ) : (
@@ -66,8 +65,7 @@ export function SiteHeader() {
           ))}
           {user ? (
             <>
-              <Link to="/espace" onClick={() => setOpen(false)} className="block py-2 font-medium">Mon espace</Link>
-              {isAdmin && <Link to="/admin" onClick={() => setOpen(false)} className="block py-2 font-medium">Admin</Link>}
+              <Link to={isAdmin ? "/admin" : "/espace"} onClick={() => setOpen(false)} className="block py-2 font-medium">{isSuperAdmin ? "Espace super administrateur" : isAdmin ? "Espace administration" : "Mon espace"}</Link>
               <button onClick={signOut} className="block py-2 font-medium">Déconnexion</button>
             </>
           ) : (

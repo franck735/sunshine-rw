@@ -1,4 +1,4 @@
-export const BRAND = "Murakaza";
+export const BRAND = "Sunrise Ltd";
 
 export const pillars = [
   { key: "A", title: "Orientation & universités", text: "Comparez les universités, programmes et frais. Nous montons votre dossier d'admission.", to: "/universites" },
@@ -40,9 +40,9 @@ export const listings: Listing[] = [
 ];
 
 export const packs = [
-  { name: "Essentiel", tagline: "Pour démarrer sereinement", features: ["Check-list visa personnalisée", "Accueil aéroport + transfert", "Carte SIM & mobile money", "Support par messagerie"] },
-  { name: "Confort", tagline: "Le plus choisi", highlight: true, features: ["Tout l'Essentiel", "Recherche de logement vérifié", "Ouverture de compte bancaire", "Assurance santé", "Inscription universitaire accompagnée"] },
-  { name: "Premium", tagline: "Zéro souci, toute l'année", features: ["Tout le pack Confort", "Renouvellements de visa", "Interlocuteur dédié", "Circuit découverte offert", "Mentorat & événements"] },
+  { id: "essentiel", name: "Essentiel", price: 250, tagline: "Pour démarrer sereinement", features: ["Check-list visa personnalisée", "Accueil aéroport + transfert", "Carte SIM & mobile money", "Support par messagerie"] },
+  { id: "confort", name: "Confort", price: 350, tagline: "Le plus choisi", highlight: true, features: ["Tout l’Essentiel", "Recherche de logement vérifié", "Ouverture de compte bancaire", "Assurance santé", "Inscription universitaire accompagnée"] },
+  { id: "premium", name: "Premium", price: 500, tagline: "Zéro souci, toute l’année", features: ["Tout le pack Confort", "Renouvellements de visa", "Interlocuteur dédié", "Circuit découverte offert", "Mentorat & événements", "Suivi prioritaire toute l’année"] },
 ];
 
 export const tours = [

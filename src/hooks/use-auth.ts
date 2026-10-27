@@ -1,32 +1,33 @@
 import { useEffect, useState } from "react";
-import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { localPlatform, type LocalPublicAccount } from "@/lib/local-platform";
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<LocalPublicAccount | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let active = true;
-    const load = async (u: User | null) => {
+    const load = async () => {
       if (!active) return;
+      let u: LocalPublicAccount | null = null;
+      try { u = await localPlatform.getCurrentAccount(); }
+      catch (error) { console.error("Local session could not be loaded", error); }
       setUser(u);
-      if (u) {
-        const { data } = await supabase.rpc("has_role", { _user_id: u.id, _role: "admin" });
-        if (active) setIsAdmin(!!data);
-      } else setIsAdmin(false);
+      if (active) { setIsAdmin(u?.role === "admin" || u?.role === "super_admin"); setIsSuperAdmin(u?.role === "super_admin"); }
       if (active) setReady(true);
     };
-    supabase.auth.getSession().then(({ data }) => load(data.session?.user ?? null));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      setTimeout(() => load(s?.user ?? null), 0);
-    });
+    void load();
+    const changed = () => { void load(); };
+    window.addEventListener(localPlatform.authEvent, changed);
+    window.addEventListener("storage", changed);
     return () => {
       active = false;
-      sub.subscription.unsubscribe();
+      window.removeEventListener(localPlatform.authEvent, changed);
+      window.removeEventListener("storage", changed);
     };
   }, []);
 
-  return { user, isAdmin, ready };
+  return { user, isAdmin, isSuperAdmin, ready };
 }

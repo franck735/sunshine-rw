@@ -28,7 +28,7 @@ function Page() {
             <div key={p.name} className={`flex flex-col rounded-3xl border p-8 ${"highlight" in p && p.highlight ? "border-primary bg-primary text-primary-foreground shadow-soft" : "border-border bg-card"}`}>
               <p className="eyebrow opacity-70">{p.tagline}</p>
               <h3 className="mt-3 text-3xl font-medium">{p.name}</h3>
-              <p className="mt-2 text-sm opacity-70">Tarif sur devis</p>
+              <p className="mt-2 text-3xl font-semibold">${p.price}<span className="ml-1 text-sm font-normal opacity-70">USD</span></p>
               <ul className="mt-8 flex-1 space-y-3">
                 {p.features.map((f) => (
                   <li key={f} className="flex gap-3 text-sm"><Check className="h-5 w-5 shrink-0 text-sun" />{f}</li>

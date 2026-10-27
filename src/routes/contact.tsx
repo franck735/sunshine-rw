@@ -3,13 +3,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { PageHero } from "@/components/SiteLayout";
-import { supabase } from "@/integrations/supabase/client";
+import { localPlatform } from "@/lib/local-platform";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Préparer mon arrivée — Murakaza" },
-      { name: "description", content: "Décrivez votre projet d'études à Kigali et recevez un plan personnalisé sous 24 h." },
+      { name: "description", content: "Décrivez votre projet d'études à Kigali et conservez votre demande dans votre espace local." },
       { property: "og:title", content: "Préparer mon arrivée — Murakaza" },
       { property: "og:description", content: "Créez votre dossier d'accompagnement pour Kigali." },
     ],
@@ -35,12 +35,12 @@ function Page() {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <PageHero eyebrow="Commencer" title="Parlez-nous de votre projet." text="Un conseiller vous répond sous 24 h avec un plan d'arrivée personnalisé." />
+      <PageHero eyebrow="Commencer" title="Parlez-nous de votre projet." text="Enregistrez les informations de votre projet sur cet appareil pour les retrouver dans l’espace de gestion local." />
       <section className="mx-auto max-w-3xl px-5 py-16">
         {sent ? (
           <div className="rounded-3xl bg-secondary p-10 text-center">
             <h2 className="text-3xl font-medium">Merci, demande reçue !</h2>
-            <p className="mt-3 text-muted-foreground">Nous revenons vers vous très vite.</p>
+            <p className="mt-3 text-muted-foreground">Votre demande a été enregistrée dans le stockage local de ce navigateur.</p>
           </div>
         ) : (
           <form
@@ -50,9 +50,9 @@ function Page() {
               const p = schema.safeParse(Object.fromEntries(f));
               if (!p.success) { toast.error(p.error.issues[0]?.message ?? "Erreur"); return; }
               setBusy(true);
-              const { error } = await supabase.from("contact_requests").insert(p.data);
+              try { await localPlatform.submitContact(p.data); }
+              catch { setBusy(false); toast.error("Enregistrement impossible dans ce navigateur."); return; }
               setBusy(false);
-              if (error) { toast.error("Envoi impossible, réessayez."); return; }
               setSent(true);
               toast.success("Demande envoyée");
             }}
@@ -65,7 +65,7 @@ function Page() {
               <select name="profile_type" className={field}><option>Étudiant(e)</option><option>Stagiaire / jeune travailleur</option><option>Parent</option><option>Université partenaire</option></select>
             </label>
             <label className="text-sm font-semibold">Pack souhaité
-              <select name="pack" className={field}><option>Je ne sais pas encore</option><option>Essentiel</option><option>Confort</option><option>Premium</option></select>
+              <select name="pack" className={field}><option>Je ne sais pas encore</option><option>Essentiel — 250 $</option><option>Confort — 350 $</option><option>Premium — 500 $</option></select>
             </label>
             <label className="text-sm font-semibold">Arrivée prévue<input name="arrival" type="month" className={field} /></label>
             <label className="text-sm font-semibold md:col-span-2">Votre projet<textarea name="message" rows={4} maxLength={2000} className={field} /></label>
