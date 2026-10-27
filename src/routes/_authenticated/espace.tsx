@@ -34,10 +34,10 @@ function Espace() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const p = schema.safeParse({ kind: f.get("kind"), title: f.get("title"), details: f.get("details") ?? "" });
-    if (!p.success) return toast.error(p.error.issues[0].message);
+    if (!p.success) { toast.error(p.error.issues[0]?.message ?? "Erreur"); return; }
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("dossiers").insert({ ...p.data, user_id: u.user!.id });
-    if (error) return toast.error("Impossible de créer le dossier");
+    if (error) { toast.error("Impossible de créer le dossier"); return; }
     toast.success("Dossier créé");
     setOpen(false);
     qc.invalidateQueries({ queryKey: ["my-dossiers"] });

@@ -52,7 +52,7 @@ function Dossiers() {
 
   async function update(id: string, status: Status, admin_note: string) {
     const { error } = await supabase.from("dossiers").update({ status, admin_note: admin_note.slice(0, 1000) || null, updated_at: new Date().toISOString() }).eq("id", id);
-    if (error) return toast.error("Mise à jour impossible");
+    if (error) { toast.error("Mise à jour impossible"); return; }
     toast.success("Dossier mis à jour");
     qc.invalidateQueries({ queryKey: ["admin-dossiers"] });
   }

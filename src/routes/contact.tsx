@@ -19,7 +19,7 @@ export const Route = createFileRoute("/contact")({
 
 const field = "mt-2 w-full rounded-lg border border-input bg-background px-3 py-2.5 font-normal";
 
-const opt = (n: number) => z.string().trim().max(n).optional();
+const opt = (n: number) => z.string().trim().max(n).optional().transform((v) => v || null);
 const schema = z.object({
   full_name: z.string().trim().min(1, "Nom requis").max(100),
   email: z.string().trim().email("Email invalide").max(255),
@@ -48,11 +48,11 @@ function Page() {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               const p = schema.safeParse(Object.fromEntries(f));
-              if (!p.success) return toast.error(p.error.issues[0].message);
+              if (!p.success) { toast.error(p.error.issues[0]?.message ?? "Erreur"); return; }
               setBusy(true);
               const { error } = await supabase.from("contact_requests").insert(p.data);
               setBusy(false);
-              if (error) return toast.error("Envoi impossible, réessayez.");
+              if (error) { toast.error("Envoi impossible, réessayez."); return; }
               setSent(true);
               toast.success("Demande envoyée");
             }}
