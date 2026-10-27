@@ -35,25 +35,25 @@ function AuthPage() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const parsed = schema.safeParse({ email: f.get("email"), password: f.get("password"), name: f.get("name") || undefined });
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Erreur"); return; }
     setBusy(true);
     const { email, password, name } = parsed.data;
     if (mode === "up") {
       const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/espace", data: { full_name: name } } });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       setSentTo(email);
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return toast.error("Email ou mot de passe incorrect");
+      if (error) { toast.error("Email ou mot de passe incorrect"); return; }
       navigate({ to: "/espace" });
     }
   }
 
   async function social(p: "google" | "lovable") {
     const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin + "/auth" });
-    if (r.error) return toast.error("Connexion impossible");
+    if (r.error) { toast.error("Connexion impossible"); return; }
     if (r.redirected) return;
     navigate({ to: "/espace" });
   }
