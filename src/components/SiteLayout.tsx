@@ -1,7 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { BRAND } from "@/lib/data";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
 
 const nav = [
   { to: "/universites", label: "Universités" },
@@ -12,6 +15,16 @@ const nav = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { user, isAdmin } = useAuth();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  async function signOut() {
+    setOpen(false);
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
@@ -26,20 +39,43 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Link to="/contact" className="hidden rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 md:inline-flex">
-          Commencer
-        </Link>
+        <div className="hidden items-center gap-3 md:flex">
+          {user ? (
+            <>
+              {isAdmin && <Link to="/admin" className="text-sm font-medium text-muted-foreground hover:text-foreground">Admin</Link>}
+              <Link to="/espace" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">Mon espace</Link>
+              <button onClick={signOut} className="text-sm text-muted-foreground hover:text-foreground">Déconnexion</button>
+            </>
+          ) : (
+            <>
+              <Link to="/auth" className="text-sm font-medium text-muted-foreground hover:text-foreground">Connexion</Link>
+              <Link to="/contact" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90">Commencer</Link>
+            </>
+          )}
+        </div>
         <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
           {open ? <X /> : <Menu />}
         </button>
       </div>
       {open && (
         <div className="border-t border-border px-5 py-4 md:hidden">
-          {[...nav, { to: "/contact", label: "Commencer" } as const].map((n) => (
+          {nav.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-2 font-medium">
               {n.label}
             </Link>
           ))}
+          {user ? (
+            <>
+              <Link to="/espace" onClick={() => setOpen(false)} className="block py-2 font-medium">Mon espace</Link>
+              {isAdmin && <Link to="/admin" onClick={() => setOpen(false)} className="block py-2 font-medium">Admin</Link>}
+              <button onClick={signOut} className="block py-2 font-medium">Déconnexion</button>
+            </>
+          ) : (
+            <>
+              <Link to="/auth" onClick={() => setOpen(false)} className="block py-2 font-medium">Connexion</Link>
+              <Link to="/contact" onClick={() => setOpen(false)} className="block py-2 font-medium">Commencer</Link>
+            </>
+          )}
         </div>
       )}
     </header>
