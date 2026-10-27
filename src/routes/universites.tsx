@@ -7,9 +7,9 @@ import { universities } from "@/lib/data";
 export const Route = createFileRoute("/universites")({
   head: () => ({
     meta: [
-      { title: "Universités à Kigali — Murakaza" },
+      { title: "Universités à Kigali — Sunrise Ltd" },
       { name: "description", content: "Comparez les universités de Kigali par domaine, niveau, budget et langue d'enseignement." },
-      { property: "og:title", content: "Universités à Kigali — Murakaza" },
+      { property: "og:title", content: "Universités à Kigali — Sunrise Ltd" },
       { property: "og:description", content: "Le comparateur d'universités pour étudiants internationaux au Rwanda." },
     ],
   }),

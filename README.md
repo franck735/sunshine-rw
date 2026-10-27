@@ -1,6 +1,6 @@
-# Murakaza — fonctionnement local
+# Sunrise Ltd — fonctionnement local
 
-Murakaza fonctionne sans Supabase ni serveur de données. Les comptes, dossiers,
+Sunrise Ltd fonctionne sans Supabase ni serveur de données. Les comptes, dossiers,
 échanges et notifications sont conservés dans `localStorage`; les fichiers sont
 enregistrés dans IndexedDB. La session est isolée par onglet. Ouvrez un nouvel
 onglet pour vous connecter avec un autre rôle sur le même appareil.

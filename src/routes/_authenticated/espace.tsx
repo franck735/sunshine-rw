@@ -10,7 +10,7 @@ import { Conversation, DossierFiles, NotificationList, WhatsAppContact } from "@
 import { packs } from "@/lib/data";
 
 export const Route = createFileRoute("/_authenticated/espace")({
-  head: () => ({ meta: [{ title: "Mon espace — Murakaza" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Mon espace — Sunrise Ltd" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => {
     const account = await localPlatform.getCurrentAccount();
     if (account && account.role !== "student") throw redirect({ to: "/admin" });

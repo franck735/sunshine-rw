@@ -8,9 +8,9 @@ import { localPlatform } from "@/lib/local-platform";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Préparer mon arrivée — Murakaza" },
+      { title: "Préparer mon arrivée — Sunrise Ltd" },
       { name: "description", content: "Décrivez votre projet d'études à Kigali et conservez votre demande dans votre espace local." },
-      { property: "og:title", content: "Préparer mon arrivée — Murakaza" },
+      { property: "og:title", content: "Préparer mon arrivée — Sunrise Ltd" },
       { property: "og:description", content: "Créez votre dossier d'accompagnement pour Kigali." },
     ],
   }),

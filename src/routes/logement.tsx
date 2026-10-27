@@ -8,9 +8,9 @@ import { listings } from "@/lib/data";
 export const Route = createFileRoute("/logement")({
   head: () => ({
     meta: [
-      { title: "Logement étudiant à Kigali — Murakaza" },
+      { title: "Logement étudiant à Kigali — Sunrise Ltd" },
       { name: "description", content: "Studios, chambres et colocations vérifiés à Kigali. Visites vidéo et aide au contrat." },
-      { property: "og:title", content: "Logement étudiant à Kigali — Murakaza" },
+      { property: "og:title", content: "Logement étudiant à Kigali — Sunrise Ltd" },
       { property: "og:description", content: "Annonces vérifiées et colocation pour étudiants internationaux." },
     ],
   }),

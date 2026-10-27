@@ -6,9 +6,9 @@ import { packs } from "@/lib/data";
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
-      { title: "Services & packs d'installation — Murakaza" },
+      { title: "Services & packs d'installation — Sunrise Ltd" },
       { name: "description", content: "Packs Essentiel, Confort et Premium : visa, banque, SIM, assurance et accompagnement à Kigali." },
-      { property: "og:title", content: "Services & packs — Murakaza" },
+      { property: "og:title", content: "Services & packs — Sunrise Ltd" },
       { property: "og:description", content: "Des packs clés en main pour s'installer à Kigali." },
     ],
   }),

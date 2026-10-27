@@ -6,9 +6,9 @@ import { tours } from "@/lib/data";
 export const Route = createFileRoute("/decouverte")({
   head: () => ({
     meta: [
-      { title: "Découverte & communauté — Murakaza" },
+      { title: "Découverte & communauté — Sunrise Ltd" },
       { name: "description", content: "Circuits étudiants au Rwanda : Kigali, gorilles, Akagera, lac Kivu. Événements et mentorat." },
-      { property: "og:title", content: "Découvrir le Rwanda — Murakaza" },
+      { property: "og:title", content: "Découvrir le Rwanda — Sunrise Ltd" },
       { property: "og:description", content: "Expériences groupées à prix étudiants et vie communautaire à Kigali." },
     ],
   }),

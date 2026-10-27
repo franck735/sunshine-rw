@@ -7,9 +7,9 @@ import { journey, pillars } from "@/lib/data";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Murakaza — Arrivez à Kigali sereinement" },
+      { title: "Sunrise Ltd — Arrivez à Kigali sereinement" },
       { name: "description", content: "Universités, visa, logement, banque, SIM et découverte : tout votre parcours d'étudiant international à Kigali en un seul compte." },
-      { property: "og:title", content: "Murakaza — Arrivez à Kigali sereinement" },
+      { property: "og:title", content: "Sunrise Ltd — Arrivez à Kigali sereinement" },
       { property: "og:description", content: "Le guichet unique des étudiants internationaux à Kigali." },
     ],
   }),
@@ -23,7 +23,7 @@ function Index() {
         <img src={hero} alt="Collines de Kigali au lever du soleil" width={1600} height={1008} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="hero-overlay absolute inset-0 -z-10" />
         <div className="mx-auto flex min-h-[86vh] max-w-7xl flex-col justify-end px-5 pb-20 pt-32 text-ink-foreground">
-          <p className="eyebrow text-sun">Murakaza · Bienvenue au Rwanda</p>
+          <p className="eyebrow text-sun">Sunrise Ltd · Bienvenue au Rwanda</p>
           <h1 className="mt-5 max-w-4xl text-5xl font-medium leading-[1.02] md:text-7xl">
             Arrivez à Kigali sereinement. <em className="text-sun">Tout est prêt</em> avant l'atterrissage.
           </h1>

@@ -29,7 +29,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5">
         <Link to="/" className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground">M</span>
+          <img src="/sunrise.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0 object-contain" />
           <span className="font-display text-xl font-semibold">{BRAND}</span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
@@ -85,7 +85,7 @@ export function SiteFooter() {
     <footer className="bg-ink text-ink-foreground">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-4">
         <div className="md:col-span-2">
-          <p className="font-display text-3xl">{BRAND}</p>
+          <div className="flex items-center gap-3"><img src="/sunrise.svg" alt="" aria-hidden="true" className="h-8 w-8 shrink-0 object-contain" /><p className="font-display text-3xl">{BRAND}</p></div>
           <p className="mt-3 max-w-sm text-sm opacity-70">Le guichet unique des étudiants internationaux à Kigali : de l'admission à l'installation, puis la découverte du Rwanda.</p>
         </div>
         <div className="space-y-2 text-sm">

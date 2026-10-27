@@ -5,7 +5,7 @@ import { z } from "zod";
 import { localPlatform } from "@/lib/local-platform";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Connexion — Murakaza" }, { name: "description", content: "Connectez-vous à votre espace Murakaza." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Connexion — Sunrise Ltd" }, { name: "description", content: "Connectez-vous à votre espace Sunrise Ltd." }, { name: "robots", content: "noindex" }] }),
   component: AuthPage,
 });
 
