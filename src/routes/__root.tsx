@@ -54,14 +54,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Murakaza — Étudier et s'installer à Kigali" },
+      { title: "Sunrise Ltd — Étudier et s'installer à Kigali" },
       { name: "description", content: "Le guichet unique des étudiants internationaux à Kigali." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/sunrise.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
