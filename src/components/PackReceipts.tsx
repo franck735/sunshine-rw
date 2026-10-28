@@ -1,0 +1,18 @@
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Download, Send, ReceiptText, CircleCheck } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { localPlatform } from '@/lib/local-platform';
+import { money, type PackReceipt } from '@/lib/finance';
+import { receiptPdf, downloadReceipt } from '@/lib/receipt-pdf';
+export function PackReceipts({ dossierId, canSend = false }: { dossierId?: string; canSend?: boolean }) {
+ const {data = []} = useQuery({queryKey:['pack-receipts',dossierId],queryFn:() => localPlatform.getReceipts(dossierId),refetchInterval:2500});
+ return <section className="mt-6"><h3 className="flex items-center gap-2 text-lg font-semibold"><ReceiptText className="h-5 w-5"/>Reçus de paiement</h3>{data.length ? <div className="mt-5 grid items-start gap-6 sm:grid-cols-2 xl:grid-cols-3">{data.map(r => <ReceiptCard key={r.id} receipt={r} canSend={canSend}/>)}</div> : <p className="mt-4 text-sm text-muted-foreground">Aucun paiement confirmé pour le moment.</p>}</section>;
+}
+export function ReceiptCard({ receipt, canSend = false }: { receipt: PackReceipt; canSend?: boolean }) {
+ const [blob,setBlob] = useState<Blob | null>(null);
+ useEffect(() => { let active = true; receiptPdf(receipt).then(b => {if(active) setBlob(b);}).catch(() => toast.error('Le reçu PDF n’a pas pu être préparé.')); return () => {active=false;}; },[receipt]);
+ async function send() {try {await localPlatform.sendReceipt(receipt.id); toast.success('Reçu envoyé dans l’espace du propriétaire du dossier.');}catch(e){toast.error(e instanceof Error ? e.message : 'Envoi impossible.');}}
+ return <article className="receipt-ticket"><div className="flex flex-col items-center border-b border-dashed border-border px-5 py-7"><span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary"><ReceiptText className="h-8 w-8"/></span><h4 className="mt-4 font-semibold">Paiement confirmé</h4><span className="mt-1 text-xs text-muted-foreground">Sunrise Ltd</span></div><div className="space-y-4 px-5 py-6 text-xs"><p className="font-semibold">Détails du paiement</p><dl className="space-y-3">{[['Numéro de reçu',receipt.id],['Date',new Date(receipt.issued_at).toLocaleString('fr-FR')],['Méthode',receipt.method],['Référence',receipt.reference],['Bénéficiaire',receipt.owner_name],['Email',receipt.owner_email],['Dossier',receipt.dossier_title]].map(([label,value]) => <div key={label} className="grid grid-cols-[105px_1fr] gap-2"><dt className="text-muted-foreground">{label}</dt><dd className="break-words font-medium">{value}</dd></div>)}<div className="flex justify-between"><dt className="text-muted-foreground">Statut</dt><dd className="flex items-center gap-1 text-primary"><CircleCheck className="h-3 w-3"/>Confirmé</dd></div></dl><div className="border-y border-dashed border-border py-4"><p className="mb-3 font-semibold">Détails du pack</p><div className="flex justify-between gap-3"><span>Pack {receipt.pack_name} ×1</span><strong>{money(receipt.amount_cents)}</strong></div></div><div className="flex justify-between font-semibold"><span>Total payé</span><span>{money(receipt.amount_cents)}</span></div><Button variant="secondary" className="h-auto min-h-11 w-full whitespace-normal" disabled={!blob} onClick={() => {if(blob) downloadReceipt(blob,receipt);}}><Download/>Télécharger le reçu PDF</Button>{canSend && <Button variant="outline" className="h-auto min-h-10 w-full whitespace-normal" onClick={send}><Send/>Envoyer au propriétaire</Button>}</div></article>;
+}
