@@ -11,6 +11,7 @@ export type LocalAccount = {
   created_at: string;
   salt: string;
   password_hash: string;
+  account_consent_at?: string | null;
 };
 export type LocalPublicAccount = Omit<LocalAccount, "salt" | "password_hash">;
 export type StudentProfile = {
@@ -47,6 +48,11 @@ export type LocalDossier = {
   payment_status: "unpaid" | "submitted" | "approved" | "rejected";
   payment_reference: string | null;
   amount_cents?: number;
+  reason_for_visit: string;
+  travel_plan: string;
+  requested_help: string;
+  data_consent_at: string | null;
+  data_consent_version: string | null;
 };
 export type LocalContactRequest = {
   id: string;
@@ -93,7 +99,7 @@ function readDb(): LocalDatabase {
       }
       else accounts.push({ ...seed, country: null, profile: null, created_at: new Date().toISOString() });
     }
-    const ready = { accounts, receipts: db.receipts ?? [], dossiers: (Array.isArray(db.dossiers) ? db.dossiers : []).map((dossier) => ({ ...dossier, student_profile: dossier.student_profile ?? null, assigned_admin_id: dossier.assigned_admin_id ?? null, assigned_at: dossier.assigned_at ?? null, archived_at: dossier.archived_at ?? null, package_id: dossier.package_id ?? "essentiel", payment_status: dossier.payment_status ?? "unpaid", payment_reference: dossier.payment_reference ?? null })), contact_requests: Array.isArray(db.contact_requests) ? db.contact_requests : [], messages: Array.isArray(db.messages) ? db.messages : [], notifications: Array.isArray(db.notifications) ? db.notifications : [], settings: { whatsapp_phone: db.settings?.whatsapp_phone ?? "", payment_phone: db.settings?.payment_phone ?? "", payment_name: db.settings?.payment_name ?? "", payment_operator: db.settings?.payment_operator ?? "" }, seed_version: 2 };
+    const ready = { accounts, receipts: db.receipts ?? [], dossiers: (Array.isArray(db.dossiers) ? db.dossiers : []).map((dossier) => ({ ...dossier, student_profile: dossier.student_profile ?? null, assigned_admin_id: dossier.assigned_admin_id ?? null, assigned_at: dossier.assigned_at ?? null, archived_at: dossier.archived_at ?? null, package_id: dossier.package_id ?? "essentiel", payment_status: dossier.payment_status ?? "unpaid", payment_reference: dossier.payment_reference ?? null, reason_for_visit: dossier.reason_for_visit ?? "", travel_plan: dossier.travel_plan ?? "", requested_help: dossier.requested_help ?? "", data_consent_at: dossier.data_consent_at ?? null, data_consent_version: dossier.data_consent_version ?? null })), contact_requests: Array.isArray(db.contact_requests) ? db.contact_requests : [], messages: Array.isArray(db.messages) ? db.messages : [], notifications: Array.isArray(db.notifications) ? db.notifications : [], settings: { whatsapp_phone: db.settings?.whatsapp_phone ?? "", payment_phone: db.settings?.payment_phone ?? "", payment_name: db.settings?.payment_name ?? "", payment_operator: db.settings?.payment_operator ?? "" }, seed_version: 2 };
     if (raw !== JSON.stringify(ready)) writeDb(ready);
     else memoryDb = ready;
     return ready;
@@ -136,8 +142,12 @@ function openFileDb() {
 function fileRequest<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>) {
   return openFileDb().then((db) => new Promise<T>((resolve, reject) => {
     const tx = db.transaction(FILE_STORE, mode); const req = run(tx.objectStore(FILE_STORE));
-    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error ?? new Error("Opération de fichier impossible."));
-    tx.oncomplete = () => db.close(); tx.onerror = () => reject(tx.error ?? new Error("Écriture de fichier impossible."));
+    let result: T | undefined;
+    req.onsuccess = () => { result = req.result; };
+    req.onerror = () => reject(req.error ?? new Error("Opération de fichier impossible."));
+    tx.oncomplete = () => { db.close(); resolve(result as T); };
+    tx.onabort = () => { db.close(); reject(tx.error ?? new Error("Écriture de fichier impossible.")); };
+    tx.onerror = () => reject(tx.error ?? new Error("Écriture de fichier impossible."));
   }));
 }
 
@@ -162,13 +172,14 @@ export const localPlatform = {
     const { salt: _salt, password_hash: _hash, ...publicAccount } = account;
     return publicAccount;
   },
-  async signUp(email: string, password: string, fullName: string) {
+  async signUp(email: string, password: string, fullName: string, consentAccepted: boolean) {
     requireStorage();
+    if (!consentAccepted) throw new Error("Vous devez autoriser l’utilisation de vos données pour créer votre compte.");
     const db = readDb();
     const normalizedEmail = email.trim().toLowerCase();
     if (db.accounts.some((account) => account.email.toLowerCase() === normalizedEmail)) throw new Error("Un compte existe déjà avec cet email.");
     const salt = id();
-    const account: LocalAccount = { id: id(), email: normalizedEmail, full_name: fullName.trim() || "Étudiant", country: null, profile: null, role: "student", created_at: new Date().toISOString(), salt, password_hash: await hashPassword(password, salt) };
+    const account: LocalAccount = { id: id(), email: normalizedEmail, full_name: fullName.trim() || "Étudiant", country: null, profile: null, role: "student", created_at: new Date().toISOString(), account_consent_at: new Date().toISOString(), salt, password_hash: await hashPassword(password, salt) };
     db.accounts.push(account);
     writeDb(db);
     window.sessionStorage.setItem(SESSION_KEY, account.id);
@@ -187,12 +198,14 @@ export const localPlatform = {
     if (account.role !== "student") throw new Error("Seul un utilisateur peut modifier son profil étudiant.");
     const stored = db.accounts.find((candidate) => candidate.id === account.id); if (!stored) throw new Error("Compte introuvable."); stored.profile = profile; stored.full_name = profile.full_name; stored.country = profile.country_of_origin; writeDb(db);
   },
-  async createDossier(input: Pick<LocalDossier, "kind" | "title" | "details" | "package_id"> & { student_profile: StudentProfile }) {
+  async createDossier(input: Pick<LocalDossier, "kind" | "title" | "details" | "package_id" | "reason_for_visit" | "travel_plan" | "requested_help"> & { student_profile: StudentProfile; consentAccepted: boolean }) {
     const db = readDb(); const account = currentFrom(db); if (!account) throw new Error("Connectez-vous pour créer un dossier.");
     if (account.role !== "student") throw new Error("Le dossier doit être créé depuis un compte utilisateur.");
+    if (!input.consentAccepted) throw new Error("Autorisez la collecte et l’utilisation de ces données avant de créer le dossier.");
     const now = new Date().toISOString(); const storedAccount = db.accounts.find((candidate) => candidate.id === account.id); if (!storedAccount) throw new Error("Compte introuvable.");
     storedAccount.profile = input.student_profile; storedAccount.full_name = input.student_profile.full_name; storedAccount.country = input.student_profile.country_of_origin;
-    const dossierId = id(); db.dossiers.unshift({ ...input, id: dossierId, user_id: account.id, details: input.details || null, status: "soumis", admin_note: null, created_at: now, updated_at: now, assigned_admin_id: null, assigned_at: null, payment_status: "unpaid", payment_reference: null, amount_cents: Math.round((packs.find(p => p.id === input.package_id)?.price ?? 0) * 100) });
+    const { consentAccepted: _consentAccepted, ...dossierInput } = input;
+    const dossierId = id(); db.dossiers.unshift({ ...dossierInput, id: dossierId, user_id: account.id, details: input.details || null, data_consent_at: now, data_consent_version: "2026-10-29", status: "soumis", admin_note: null, created_at: now, updated_at: now, assigned_admin_id: null, assigned_at: null, payment_status: "unpaid", payment_reference: null, amount_cents: Math.round((packs.find(p => p.id === input.package_id)?.price ?? 0) * 100) });
     for (const admin of db.accounts.filter((candidate) => candidate.role === "admin" || candidate.role === "super_admin")) notify(db, admin.id, dossierId, "status", `Nouveau dossier reçu : ${input.title}`);
     writeDb(db); return dossierId;
   },
@@ -228,7 +241,7 @@ export const localPlatform = {
     if (approved) {
       const owner = db.accounts.find(a => a.id === dossier.user_id); const pack = packs.find(p => p.id === dossier.package_id);
       db.receipts ??= [];
-      if (!db.receipts.some(r => r.dossier_id === dossier.id)) db.receipts.push({ id: `SL-${new Date().getUTCFullYear()}-${id().replace(/-/g, "").slice(0, 10).toUpperCase()}`, dossier_id: dossier.id, owner_id: dossier.user_id, owner_name: dossier.student_profile?.full_name ?? owner?.full_name ?? "Utilisateur", owner_email: owner?.email ?? "", dossier_title: dossier.title, pack_name: pack?.name ?? dossier.package_id, amount_cents: dossier.amount_cents ?? Math.round((pack?.price ?? 0) * 100), currency: "USD", issued_at: dossier.updated_at, method: db.settings.payment_operator || "Mobile money", reference: dossier.payment_reference ?? "", sent_at: dossier.updated_at });
+      if (!db.receipts.some(r => r.dossier_id === dossier.id)) db.receipts.push({ id: `SL-${new Date().getUTCFullYear()}-${id().replace(/-/g, "").slice(0, 10).toUpperCase()}`, dossier_id: dossier.id, owner_id: dossier.user_id, owner_name: dossier.student_profile?.full_name ?? owner?.full_name ?? "Utilisateur", owner_email: owner?.email ?? "", dossier_title: dossier.title, pack_name: pack?.name ?? dossier.package_id, amount_cents: dossier.amount_cents ?? Math.round((pack?.price ?? 0) * 100), currency: "USD", issued_at: dossier.updated_at, method: db.settings.payment_operator || "Mobile money", reference: dossier.payment_reference ?? "", processed_by_id: actor.id, processed_by_name: actor.full_name, sent_at: dossier.updated_at });
       notify(db, dossier.user_id, dossier.id, "deliverable", "Votre reçu de paiement est disponible dans Mes reçus.");
     }
     notify(db, dossier.user_id, dossier.id, "status", approved ? "Votre paiement a été confirmé. Le traitement de votre dossier peut continuer." : "Votre justificatif de paiement doit être corrigé puis soumis à nouveau."); writeDb(db);
@@ -313,7 +326,7 @@ export const localPlatform = {
     const db = readDb(); const actor = currentFrom(db); const dossier = db.dossiers.find((item) => item.id === dossierId);
     const canReviewUnassigned = actor?.role === "admin" && !dossier?.assigned_admin_id;
     if (!actor || !dossier || (actor.id !== dossier.user_id && actor.id !== dossier.assigned_admin_id && actor.role !== "super_admin" && !canReviewUnassigned)) throw new Error("Accès au dossier refusé.");
-    return fileRequest<Array<LocalAttachment & { blob: Blob }>>("readonly", (store) => store.getAll()).then((all) => all.filter((item) => item.dossier_id === dossierId).map(({ blob: _blob, ...metadata }) => metadata));
+    return fileRequest<Array<LocalAttachment & { blob: Blob }>>("readonly", (store) => store.getAll()).then((all) => all.filter((item) => item.dossier_id === dossierId && !(actor.id === dossier.user_id && item.kind === "deliverable" && (dossier.payment_status !== "approved" || dossier.status !== "valide"))).map(({ blob: _blob, ...metadata }) => metadata));
   },
   async downloadAttachment(attachmentId: string) {
     const db = readDb(); const actor = currentFrom(db); const record = await fileRequest<(LocalAttachment & { blob: Blob }) | undefined>("readonly", (store) => store.get(attachmentId));
@@ -321,6 +334,7 @@ export const localPlatform = {
     const dossier = db.dossiers.find((item) => item.id === record.dossier_id);
     const canReviewUnassigned = actor?.role === "admin" && !dossier?.assigned_admin_id;
     if (!actor || !dossier || (actor.id !== dossier.user_id && actor.id !== dossier.assigned_admin_id && actor.role !== "super_admin" && !canReviewUnassigned)) throw new Error("Téléchargement non autorisé.");
+    if (actor.id === dossier.user_id && record.kind === "deliverable" && (dossier.payment_status !== "approved" || dossier.status !== "valide")) throw new Error("Le dossier traité sera accessible après confirmation du paiement et validation du traitement.");
     const url = URL.createObjectURL(record.blob); const link = document.createElement("a"); link.href = url; link.download = record.name; link.style.display = "none"; document.body.appendChild(link); link.click(); link.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1500);
   },
   async getAccounts() {

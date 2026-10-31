@@ -44,9 +44,9 @@ function Index() {
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-7xl gap-6 px-5 py-10 md:grid-cols-3">
           {[
-            { icon: ShieldCheck, t: "Logements vérifiés", d: "Bailleurs contrôlés, contrat standard, paiement sécurisé." },
-            { icon: MessageCircle, t: "Un interlocuteur", d: "Chat, WhatsApp et suivi de dossier en temps réel." },
-            { icon: MapPin, t: "Équipe sur place", d: "Accueil à l'aéroport et accompagnement terrain à Kigali." },
+            { icon: ShieldCheck, t: "Dossier suivi", d: "Retrouvez les étapes et pièces de votre dossier dans votre espace." },
+            { icon: MessageCircle, t: "Accompagnement", d: "Orientation, démarches administratives et préparation de l’installation." },
+            { icon: MapPin, t: "Découverte du Rwanda", d: "Repères pour explorer Kigali, les parcs nationaux et le lac Kivu." },
           ].map(({ icon: Icon, t, d }) => (
             <div key={t} className="flex gap-4">
               <Icon className="mt-1 h-6 w-6 shrink-0 text-primary" />
@@ -119,7 +119,7 @@ function Index() {
       <section className="px-5 pb-24">
         <div className="mx-auto max-w-7xl rounded-3xl bg-primary px-8 py-16 text-center text-primary-foreground md:py-20">
           <h2 className="mx-auto max-w-2xl text-4xl font-medium md:text-5xl">Votre rentrée à Kigali commence ici.</h2>
-          <p className="mx-auto mt-4 max-w-lg opacity-80">Parlez-nous de votre projet, nous revenons vers vous sous 24 h avec un plan personnalisé.</p>
+          <p className="mx-auto mt-4 max-w-lg opacity-80">Présentez votre projet, comparez les services et contactez-nous pour préparer les prochaines étapes.</p>
           <Link to="/contact" className="mt-8 inline-flex items-center gap-2 rounded-full bg-sun px-7 py-3.5 font-semibold text-sun-foreground">
             Créer mon dossier <ArrowRight className="h-4 w-4" />
           </Link>

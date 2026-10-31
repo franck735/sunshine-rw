@@ -1,6 +1,6 @@
 import type { LocalDossier, LocalPublicAccount } from './local-platform';
 import { packs } from './data';
-export type PackReceipt = { id: string; dossier_id: string; owner_id: string; owner_name: string; owner_email: string; dossier_title: string; pack_name: string; amount_cents: number; currency: 'USD'; issued_at: string; method: string; reference: string; sent_at: string | null };
+export type PackReceipt = { id: string; dossier_id: string; owner_id: string; owner_name: string; owner_email: string; dossier_title: string; pack_name: string; amount_cents: number; currency: 'USD'; issued_at: string; method: string; reference: string; processed_by_id?: string; processed_by_name?: string; sent_at: string | null };
 export function financialDossiers(dossiers: LocalDossier[], actor: LocalPublicAccount) {
   return dossiers.filter(d => actor.role === 'super_admin' || (actor.role === 'admin' && d.assigned_admin_id === actor.id) || (actor.role === 'student' && d.user_id === actor.id));
 }

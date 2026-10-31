@@ -1,60 +1,34 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { BadgeCheck, BedDouble, MapPin } from "lucide-react";
-import room from "@/assets/logement.jpg";
+import { Home, Mail, Phone } from "lucide-react";
 import { PageHero } from "@/components/SiteLayout";
-import { listings } from "@/lib/data";
 
 export const Route = createFileRoute("/logement")({
   head: () => ({
     meta: [
       { title: "Logement étudiant à Kigali — Sunrise Ltd" },
-      { name: "description", content: "Studios, chambres et colocations vérifiés à Kigali. Visites vidéo et aide au contrat." },
+      { name: "description", content: "Aucune annonce de logement n'est actuellement disponible. Contactez le ou la responsable logement Sunrise pour être accompagné dans votre recherche à Kigali." },
       { property: "og:title", content: "Logement étudiant à Kigali — Sunrise Ltd" },
-      { property: "og:description", content: "Annonces vérifiées et colocation pour étudiants internationaux." },
+      { property: "og:description", content: "Aucune annonce n'est actuellement disponible. Le ou la responsable logement peut vous accompagner dans votre recherche à Kigali." },
     ],
   }),
   component: Page,
 });
 
-const kinds = ["Tous", "Studio", "Chambre", "Appartement", "Colocation"];
-
 function Page() {
-  const [kind, setKind] = useState("Tous");
-  const list = listings.filter((l) => kind === "Tous" || l.kind === kind);
   return (
     <>
-      <PageHero eyebrow="Logement" title="Un chez-vous vérifié, avant même d'arriver." text="Chaque bailleur est contrôlé par notre équipe. Visite physique ou vidéo, contrat standard et paiement sécurisé." />
+      <PageHero eyebrow="Logement" title="Trouvez un logement avec l’aide de notre équipe." text="Aucun logement n’est actuellement disponible sur la plateforme. Contactez le ou la responsable logement pour être accompagné dans votre recherche à Kigali." />
       <section className="mx-auto max-w-7xl px-5 py-12">
-        <div className="flex flex-wrap gap-2">
-          {kinds.map((k) => (
-            <button key={k} onClick={() => setKind(k)} className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${kind === k ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-secondary"}`}>
-              {k}
-            </button>
-          ))}
-        </div>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((l) => (
-            <article key={l.title} className="overflow-hidden rounded-2xl border border-border bg-card transition hover:shadow-soft">
-              <img src={room} alt={l.title} loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full object-cover" />
-              <div className="p-5">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground">{l.kind}</span>
-                  {l.verified && <span className="flex items-center gap-1 text-primary"><BadgeCheck className="h-4 w-4" /> Vérifié</span>}
-                </div>
-                <h3 className="mt-3 text-lg font-medium">{l.title}</h3>
-                <div className="mt-2 flex gap-4 text-sm text-muted-foreground">
-                  <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{l.area}</span>
-                  <span className="flex items-center gap-1"><BedDouble className="h-4 w-4" />{l.beds}</span>
-                  <span>{l.furnished ? "Meublé" : "Non meublé"}</span>
-                </div>
-                <div className="mt-4 flex items-end justify-between">
-                  <p><span className="font-display text-2xl">{l.price} $</span><span className="text-sm text-muted-foreground"> / mois</span></p>
-                  <Link to="/contact" className="text-sm font-semibold text-primary">Demander une visite →</Link>
-                </div>
-              </div>
-            </article>
-          ))}
+        <div className="mx-auto max-w-3xl rounded-3xl border border-border bg-card p-8 shadow-soft md:p-12">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary"><Home className="h-7 w-7" /></div>
+          <p className="eyebrow mt-6 text-primary">Disponibilité</p>
+          <h2 className="mt-3 text-3xl font-medium">Aucun logement n’est actuellement disponible sur la plateforme.</h2>
+          <p className="mt-4 text-muted-foreground">Le ou la responsable logement peut vous aider à rechercher une option adaptée à votre budget, votre campus et votre date d’arrivée. Contactez l’équipe pour lui présenter vos besoins.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href="tel:+250799909655" className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground"><Phone className="h-4 w-4" /> +250 799 909 655</a>
+            <a href="mailto:francknyengele735@gmail.com?subject=Recherche%20de%20logement" className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 font-semibold hover:bg-secondary"><Mail className="h-4 w-4" /> Contacter l’équipe logement</a>
+            <Link to="/contact" className="inline-flex items-center rounded-full border border-border px-5 py-3 font-semibold hover:bg-secondary">Décrire mes besoins →</Link>
+          </div>
         </div>
       </section>
     </>

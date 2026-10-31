@@ -35,12 +35,19 @@ function Page() {
   const [busy, setBusy] = useState(false);
   return (
     <>
-      <PageHero eyebrow="Commencer" title="Parlez-nous de votre projet." text="Enregistrez les informations de votre projet sur cet appareil pour les retrouver dans l’espace de gestion local." />
-      <section className="mx-auto max-w-3xl px-5 py-16">
+      <PageHero eyebrow="Commencer" title="Parlez-nous de votre projet." text="Présentez votre projet d’études ou de séjour. Nous vous aiderons à identifier les prochaines étapes et le pack adapté." />
+      <section className="mx-auto grid max-w-5xl gap-8 px-5 py-16 md:grid-cols-[1fr_2fr]">
+        <aside className="h-fit rounded-3xl bg-secondary p-7">
+          <p className="eyebrow text-primary">Contact direct</p>
+          <h2 className="mt-3 text-2xl font-medium">Une question ? Parlons-en.</h2>
+          <a className="mt-5 block font-semibold text-primary" href="tel:+250799909655">+250 799 909 655</a>
+          <a className="mt-2 block break-all font-semibold text-primary" href="mailto:francknyengele735@gmail.com">francknyengele735@gmail.com</a>
+          <p className="mt-5 text-sm text-muted-foreground">Votre formulaire est enregistré dans le navigateur utilisé. Pour nous contacter directement, appelez-nous ou envoyez-nous un email.</p>
+        </aside>
         {sent ? (
           <div className="rounded-3xl bg-secondary p-10 text-center">
             <h2 className="text-3xl font-medium">Merci, demande reçue !</h2>
-            <p className="mt-3 text-muted-foreground">Votre demande a été enregistrée dans le stockage local de ce navigateur.</p>
+            <p className="mt-3 text-muted-foreground">Votre demande a été enregistrée dans ce navigateur. Pour nous la transmettre, contactez-nous directement par téléphone ou email.</p>
           </div>
         ) : (
           <form
@@ -54,7 +61,7 @@ function Page() {
               catch { setBusy(false); toast.error("Enregistrement impossible dans ce navigateur."); return; }
               setBusy(false);
               setSent(true);
-              toast.success("Demande envoyée");
+              toast.success("Demande enregistrée sur cet appareil");
             }}
             className="grid gap-5 rounded-3xl border border-border bg-card p-8 md:grid-cols-2"
           >

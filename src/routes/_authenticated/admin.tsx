@@ -36,7 +36,7 @@ function Admin() {
   const qc = useQueryClient();
   const { data: dossiers = [] } = useQuery({ queryKey: ["admin-dossiers"], queryFn: () => localPlatform.getDossiers(), refetchInterval: 2500 });
   const { data: accounts = [] } = useQuery({ queryKey: ["platform-accounts"], queryFn: () => localPlatform.getAccounts() });
-  const { data: requests = [] } = useQuery({ queryKey: ["admin-requests"], queryFn: () => localPlatform.getContactRequests() });
+  const { data: requests = [] } = useQuery({ queryKey: ["admin-requests"], queryFn: () => localPlatform.getContactRequests(), refetchInterval: 3000 });
   const { data: unread = 0 } = useQuery({ queryKey: ["local-unread"], queryFn: () => localPlatform.unreadCount(), refetchInterval: 2000 });
   const { data: settings } = useQuery({ queryKey: ["platform-settings"], queryFn: () => localPlatform.getSettings() });
   if (!ready) return <p className="p-16 text-center text-muted-foreground">Chargement…</p>;
@@ -49,7 +49,7 @@ function Admin() {
   const menu: Array<{ id: Section; label: string; icon: typeof ClipboardList; count?: number; ownerOnly?: boolean }> = [
     { id: "overview", label: "Vue d’ensemble", icon: BriefcaseBusiness }, { id: "dossiers", label: "Dossiers", icon: ClipboardList, count: visibleDossiers.length },
     { id: "finance", label: "Finance", icon: Wallet }, { id: "messages", label: "Messagerie", icon: MessageCircle }, { id: "notifications", label: "Notifications", icon: Bell, count: unread },
-    { id: "requests", label: "Demandes de contact", icon: Inbox, count: requests.filter((r) => !r.handled).length },
+    { id: "requests", label: "Messages du projet", icon: Inbox, count: requests.filter((r) => !r.handled).length, ownerOnly: true },
     { id: "accounts", label: "Comptes et rôles", icon: Users, ownerOnly: true }, { id: "settings", label: "Paramètres plateforme", icon: Settings2, ownerOnly: true },
   ];
 
@@ -66,7 +66,7 @@ function Admin() {
       {section === "notifications" && <NotificationList onOpenDossier={(id) => { setSelectedDossierId(id); setSection("dossiers"); }}/>}
       {section === "accounts" && isSuperAdmin && <Accounts/>}
       {section === "settings" && isSuperAdmin && <PlatformSettings settings={settings ?? { whatsapp_phone: "", payment_phone: "", payment_name: "", payment_operator: ""}}/>}
-      {section === "requests" && <ContactRequests/>}
+      {section === "requests" && isSuperAdmin && <ContactRequests/>}
   </WorkspaceShell>;
 }
 
@@ -84,7 +84,7 @@ function DossierWorkspace({ dossier, student, currentUser, isSuperAdmin, onClaim
   const isAssigned = dossier.assigned_admin_id === currentUser.id;
   return <section className="mt-7 rounded-lg border border-border bg-card p-5 md:p-7"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="eyebrow text-primary">Fiche complète du demandeur</p><h2 className="mt-2 text-2xl font-medium">{student?.full_name ?? "Utilisateur"}</h2><p className="mt-1 text-sm text-muted-foreground">{student?.email} · {dossier.student_profile?.phone ?? "Téléphone non fourni"}</p></div><div className="flex flex-wrap items-center gap-2"><span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusTone[dossier.status]}`}>{statusLabel[dossier.status]}</span>{!dossier.assigned_admin_id && <Button onClick={() => onClaim(dossier.id)} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Prendre en charge</Button>}{isAssigned && (dossier.status === "valide" || dossier.status === "refuse") && <Button onClick={archive} className="rounded-full border border-border px-4 py-2 text-sm font-semibold">{dossier.archived_at ? "Restaurer dans la file" : "Classer et libérer le dossier"}</Button>}</div></div>
     {dossier.student_profile && <div className="mt-6 grid gap-x-6 gap-y-4 rounded-lg bg-secondary/60 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">{[["Date de naissance", dossier.student_profile.date_of_birth], ["Nationalité", dossier.student_profile.nationality], ["Pays d’origine", dossier.student_profile.country_of_origin], ["Résidence", dossier.student_profile.country_of_residence], ["Passeport", dossier.student_profile.passport_number], ["Expiration", dossier.student_profile.passport_expiry], ["Arrivée estimée", dossier.student_profile.estimated_arrival], ["Motif", purposeLabel(dossier.student_profile.purpose)], ["Projet", dossier.student_profile.purpose_details]].map(([label, value]) => <p key={label}><span className="block text-xs text-muted-foreground">{label}</span><span className="mt-0.5 block font-medium">{value || "—"}</span></p>)}</div>}
-    {dossier.details && <p className="mt-4 whitespace-pre-wrap text-sm">{dossier.details}</p>}
+    {dossier.details && <p className="mt-4 whitespace-pre-wrap text-sm">{dossier.details}</p>}<div className="mt-4 grid gap-3 rounded-lg bg-secondary/60 p-4 text-sm md:grid-cols-3"><p><span className="block text-xs text-muted-foreground">Motif précis de la venue</span><span className="mt-1 block whitespace-pre-wrap">{dossier.reason_for_visit || "—"}</span></p><p><span className="block text-xs text-muted-foreground">Plan de voyage</span><span className="mt-1 block whitespace-pre-wrap">{dossier.travel_plan || "—"}</span></p><p><span className="block text-xs text-muted-foreground">Aide demandée selon le pack</span><span className="mt-1 block whitespace-pre-wrap">{dossier.requested_help || "—"}</span></p></div>
     <div className="mt-6 rounded-lg border border-border p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">Pack {packs.find((pack) => pack.id === dossier.package_id)?.name ?? "Essentiel"} · ${packs.find((pack) => pack.id === dossier.package_id)?.price ?? 250} USD</p><p className="mt-1 text-sm text-muted-foreground">Paiement : {{ unpaid: "En attente", submitted: "À vérifier", approved: "Confirmé", rejected: "Justificatif refusé" }[dossier.payment_status]}</p>{dossier.payment_reference && <p className="mt-1 text-xs text-muted-foreground">Référence : {dossier.payment_reference}</p>}</div>{isAssigned && dossier.payment_status === "submitted" && <div className="flex gap-2"><Button onClick={() => decidePayment(false)} className="rounded-full border border-border px-4 py-2 text-xs font-semibold">Refuser</Button><Button onClick={() => decidePayment(true)} className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Confirmer le paiement</Button></div>}</div></div>
     <PackReceipts dossierId={dossier.id} canSend={isAssigned || isSuperAdmin}/><h3 className="mt-6 font-semibold">Passeport, preuve de paiement et documents</h3><DossierFiles dossier={dossier}/>
     {isAssigned && <><form onSubmit={upload} className="mt-4 flex flex-wrap items-end gap-3 rounded-lg border border-dashed border-primary/40 p-4"><label className="min-w-64 flex-1 text-sm font-semibold">Joindre le dossier traité (PDF, Word ou autre)<input name="deliverable" type="file" required className="mt-2 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-3 file:py-2"/></label><Button disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"><FileUp className="h-4 w-4"/>{busy ? "Enregistrement…" : "Déposer le livrable"}</Button></form>
@@ -107,9 +107,27 @@ function PlatformSettings({ settings }: { settings: { whatsapp_phone: string; pa
 }
 
 function ContactRequests() {
-  const qc = useQueryClient(); const { data = [] } = useQuery({ queryKey: ["admin-requests"], queryFn: () => localPlatform.getContactRequests() });
+  const qc = useQueryClient(); const [search, setSearch] = useState("");
+  const { data = [] } = useQuery({ queryKey: ["admin-requests"], queryFn: () => localPlatform.getContactRequests(), refetchInterval: 3000 });
   async function toggle(id: string, handled: boolean) { try { await localPlatform.markContactHandled(id, handled); await qc.invalidateQueries({ queryKey: ["admin-requests"] }); } catch { toast.error("Modification impossible."); } }
-  return <><SectionTitle eyebrow="Demandes entrantes" title="Demandes de contact"/><div className="mt-5 space-y-3">{data.length ? data.map((r) => <article key={r.id} className={`rounded-lg border border-border bg-card p-5 ${r.handled ? "opacity-60" : ""}`}><div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-semibold">{r.full_name} <span className="font-normal text-muted-foreground">· {r.email}</span></h3><p className="mt-1 text-sm text-muted-foreground">{[r.profile_type, r.country, r.pack, r.arrival].filter(Boolean).join(" · ")}</p></div><Button onClick={() => toggle(r.id, !r.handled)} className="rounded-xl bg-secondary px-4 py-2 text-sm font-semibold">{r.handled ? "Rouvrir" : "Marquer traitée"}</Button></div>{r.message && <p className="mt-3 whitespace-pre-wrap text-sm">{r.message}</p>}</article>) : <Empty text="Aucune demande de contact enregistrée."/>}</div></>;
+  const filtered = data.filter((r) => `${r.full_name} ${r.email} ${r.country ?? ""} ${r.profile_type ?? ""} ${r.pack ?? ""} ${r.message ?? ""}`.toLowerCase().includes(search.toLowerCase()));
+  return <>
+    <div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle eyebrow="Formulaire public · Parlez-nous de votre projet" title="Messages reçus"/><WorkspaceSearch value={search} onChange={setSearch} placeholder="Rechercher un message…"/></div>
+    <div className="mt-5 rounded-xl border border-border bg-secondary/60 p-4 text-sm text-muted-foreground">Les demandes envoyées depuis le formulaire sont conservées dans le stockage local de ce navigateur. En mode local, elles ne se synchronisent pas avec les demandes enregistrées sur d’autres appareils.</div>
+    <p className="mt-5 text-sm text-muted-foreground">{data.filter((r) => !r.handled).length} message(s) à traiter · {data.length} au total</p>
+    <div className="mt-3 space-y-4">{filtered.length ? filtered.map((r) => <article key={r.id} className={`rounded-2xl border border-border bg-card p-5 md:p-6 ${r.handled ? "opacity-70" : "shadow-card"}`}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-semibold">{r.full_name}</h3><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r.handled ? "bg-secondary text-secondary-foreground" : "bg-primary/10 text-primary"}`}>{r.handled ? "Traitée" : "À traiter"}</span></div>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground"><a className="hover:text-primary" href={`mailto:${encodeURIComponent(r.email)}`}>{r.email}</a>{r.country && <span>{r.country}</span>}{r.profile_type && <span>{r.profile_type}</span>}</div>
+          <p className="mt-2 text-xs text-muted-foreground">Reçu le {new Date(r.created_at).toLocaleString("fr-FR")}</p>
+        </div>
+        <Button onClick={() => toggle(r.id, !r.handled)} className="rounded-xl border border-border bg-background px-4 py-2 text-sm font-semibold hover:bg-secondary">{r.handled ? "Rouvrir" : "Marquer comme traitée"}</Button>
+      </div>
+      <div className="mt-5 grid gap-3 rounded-xl bg-secondary/50 p-4 text-sm sm:grid-cols-3"><p><span className="block text-xs text-muted-foreground">Pack souhaité</span><span className="mt-1 block font-medium">{r.pack || "Non précisé"}</span></p><p><span className="block text-xs text-muted-foreground">Arrivée prévue</span><span className="mt-1 block font-medium">{r.arrival || "Non précisée"}</span></p><p><span className="block text-xs text-muted-foreground">Profil</span><span className="mt-1 block font-medium">{r.profile_type || "Non précisé"}</span></p></div>
+      <div className="mt-4"><p className="eyebrow text-primary">Message · Parlez-nous de votre projet</p><p className="mt-2 min-h-12 whitespace-pre-wrap rounded-xl border border-border p-4 text-sm leading-relaxed">{r.message || "Aucun message ajouté."}</p></div>
+    </article>) : <Empty text={data.length ? "Aucun message ne correspond à cette recherche." : "Aucun message reçu depuis le formulaire pour le moment."}/>}</div>
+  </>;
 }
 
 function Metric({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) { return <article className="rounded-lg border border-border bg-card p-5"><div className="flex items-center justify-between text-sm text-muted-foreground">{label}<span className="text-primary">{icon}</span></div><p className="mt-4 text-3xl font-semibold">{value}</p></article>; }

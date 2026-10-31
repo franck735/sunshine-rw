@@ -13,6 +13,7 @@ import { type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SiteFooter, SiteHeader } from "@/components/SiteLayout";
 import { Toaster } from "@/components/ui/sonner";
+import { PreferenceProvider } from "@/lib/preferences";
 
 function NotFoundComponent() {
   return (
@@ -89,12 +90,14 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <SiteHeader />
-      <main>
-        <Outlet />
-      </main>
-      <SiteFooter />
-      <Toaster />
+      <PreferenceProvider>
+        <SiteHeader />
+        <main>
+          <Outlet />
+        </main>
+        <SiteFooter />
+        <Toaster />
+      </PreferenceProvider>
     </QueryClientProvider>
   );
 }

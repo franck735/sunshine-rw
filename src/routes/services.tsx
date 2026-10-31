@@ -21,7 +21,7 @@ const practical = ["Compte bancaire", "Mobile money (MTN, Airtel)", "Carte SIM &
 function Page() {
   return (
     <>
-      <PageHero eyebrow="Services" title="Des packs clés en main, du visa à la carte SIM." text="Choisissez le niveau d'accompagnement qui vous convient. Paiement par carte, mobile money ou virement, en plusieurs étapes." />
+      <PageHero eyebrow="Services" title="Un accompagnement, de la préparation à l’installation." text="Comparez nos packs pour choisir l’accompagnement adapté à votre projet : orientation, préparation administrative, logement et installation pratique à Kigali." />
       <section className="mx-auto max-w-7xl px-5 py-16">
         <div className="grid gap-6 md:grid-cols-3">
           {packs.map((p) => (
@@ -50,7 +50,12 @@ function Page() {
             </div>
           </div>
         ))}
-        <p className="text-sm text-muted-foreground md:col-span-2">Nous préparons, accompagnons et suivons vos démarches ; la décision appartient toujours aux autorités (DGIE, universités).</p>
+        <div className="space-y-2 text-sm text-muted-foreground md:col-span-2">
+          <p>Les services inclus dépendent du pack souscrit. Les permis, frais d’université, billets, assurances et autres frais de tiers ne sont pas inclus sauf mention explicite. Les tarifs et disponibilités sont à confirmer avant souscription.</p>
+          <p>Le paiement du traitement du dossier se fait selon les instructions affichées dans votre espace Sunrise. Une preuve de paiement est requise pour le suivi du dossier.</p>
+          <p>Besoin d’aide ? <a className="font-semibold text-primary" href="tel:+250799909655">+250 799 909 655</a> · <a className="font-semibold text-primary" href="mailto:francknyengele735@gmail.com">francknyengele735@gmail.com</a></p>
+          <p>Sunrise accompagne vos démarches ; la décision appartient aux autorités et aux établissements concernés.</p>
+        </div>
       </section>
     </>
   );
