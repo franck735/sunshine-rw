@@ -21,7 +21,10 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold">404</h1>
         <p className="mt-4 text-muted-foreground">Cette page n'existe pas.</p>
-        <Link to="/" className="mt-6 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground">
+        <Link
+          to="/"
+          className="mt-6 inline-flex rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
+        >
           Retour à l'accueil
         </Link>
       </div>
@@ -57,13 +60,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Sunrise Ltd — Étudier et s'installer à Kigali" },
       { name: "description", content: "Le guichet unique des étudiants internationaux à Kigali." },
+      { name: "theme-color", content: "#123f32" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Sunrise" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/sunrise.svg?v=2", type: "image/svg+xml" },
-      { rel: "apple-touch-icon", href: "/sunrise.svg?v=2" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/sunrise-192.png" },
     ],
   }),
   shellComponent: RootShell,
