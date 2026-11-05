@@ -19,45 +19,26 @@ interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
 }
 
-function InstallAppButton({
-  mobile = false,
-  onInstalled,
-}: {
-  mobile?: boolean;
-  onInstalled?: () => void;
-}) {
+function InstallAppButton({ mobile = false }: { mobile?: boolean }) {
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [installed, setInstalled] = useState(false);
   const [ios, setIos] = useState(false);
 
   useEffect(() => {
     const ua = navigator.userAgent;
     setIos(/iPad|iPhone|iPod/.test(ua) && !("MSStream" in window));
-    setInstalled(
-      window.matchMedia("(display-mode: standalone)").matches ||
-        Boolean((navigator as Navigator & { standalone?: boolean }).standalone),
-    );
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
     };
-    const handleInstalled = () => {
-      setInstalled(true);
-      setInstallPrompt(null);
-      onInstalled?.();
-    };
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", handleInstalled);
     if ("serviceWorker" in navigator)
       void navigator.serviceWorker.register("/sw.js").catch(() => {});
     return () => {
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", handleInstalled);
     };
-  }, [onInstalled]);
+  }, []);
 
-  if (installed) return null;
   async function install() {
     if (installPrompt) {
       await installPrompt.prompt();
@@ -79,7 +60,7 @@ function InstallAppButton({
             : "inline-flex items-center gap-2 rounded-full border border-primary/30 px-3 py-2 text-xs font-semibold text-primary hover:bg-secondary"
         }
       >
-        <Download className="h-4 w-4" /> Installer
+        <Download className="h-4 w-4" /> Télécharger
       </button>
       {helpOpen && (
         <div
@@ -140,7 +121,7 @@ export function SiteHeader() {
           />
           <span className="font-display text-xl font-semibold">{BRAND}</span>
         </Link>
-        <nav className="site-nav hidden items-center gap-5 md:flex">
+        <nav className="site-nav hidden items-center gap-5 xl:flex">
           {nav.map((n) => (
             <Link
               key={n.to}
@@ -152,7 +133,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="site-actions hidden items-center gap-3 md:flex">
+        <div className="site-actions hidden items-center gap-3 xl:flex">
           <InstallAppButton />
           {user ? (
             <>
@@ -186,7 +167,7 @@ export function SiteHeader() {
             </>
           )}
         </div>
-        <div className="site-preferences hidden items-center gap-2 md:flex">
+        <div className="site-preferences hidden items-center gap-2 xl:flex">
           <label className="sr-only" htmlFor="site-language">
             {t("Langue")}
           </label>
@@ -213,15 +194,15 @@ export function SiteHeader() {
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
-        <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
-          {open ? <X /> : <Menu />}
-        </button>
+        <div className="flex items-center gap-3 xl:hidden">
+          <InstallAppButton mobile />
+          <button onClick={() => setOpen(!open)} aria-label="Menu">
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
       </div>
       {open && (
-        <div className="site-mobile-menu border-t border-border px-5 py-4 md:hidden">
-          <div className="mb-3">
-            <InstallAppButton mobile />
-          </div>
+        <div className="site-mobile-menu border-t border-border px-5 py-4 xl:hidden">
           <div className="mb-3 flex items-center gap-3">
             <label htmlFor="mobile-language" className="text-sm font-semibold">
               {t("Langue")}
