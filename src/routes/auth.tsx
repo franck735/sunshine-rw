@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { ArrowRight, LockKeyhole, MapPin, Sparkles } from "lucide-react";
-import { localPlatform } from "@/lib/local-platform";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Connexion — Sunrise Ltd" }, { name: "description", content: "Connectez-vous à votre espace Sunrise Ltd." }, { name: "robots", content: "noindex" }] }),
@@ -27,10 +27,18 @@ function AuthPage() {
     setBusy(true);
     try {
       const { email, password, name } = parsed.data;
-      const account = mode === "up"
-        ? await localPlatform.signUp(email, password, name ?? "", parsed.data.consent)
-        : await localPlatform.signIn(email, password);
-      await navigate({ to: account.role === "student" ? "/espace" : "/admin" });
+      if (mode === "up") {
+        if (!parsed.data.consent) throw new Error("Votre consentement est nécessaire pour créer un compte.");
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name?.trim(), account_consent_at: new Date().toISOString() } } });
+        if (error) throw error;
+        if (!data.session) { toast.success("Compte créé. Vérifiez votre boîte mail pour confirmer l’adresse avant de vous connecter."); setMode("in"); return; }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+      const { data: { user } } = await supabase.auth.getUser();
+      const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", user?.id ?? "").eq("role", "admin").maybeSingle();
+      await navigate({ to: role ? "/admin" : "/espace" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Connexion impossible");
     } finally { setBusy(false); }
@@ -56,9 +64,9 @@ function AuthPage() {
     <h2 className="mt-2 text-4xl font-medium">{mode === "in" ? "Bon retour." : "Créer mon espace."}</h2>
     <p className="mt-2 text-muted-foreground">{mode === "in" ? "Connectez-vous pour reprendre votre parcours." : "Quelques informations suffisent pour commencer."}</p>
     <div className="mt-7 rounded-3xl border border-border bg-card p-7 shadow-soft">
-      <div className="mb-5 flex gap-3 rounded-xl bg-secondary p-4 text-xs leading-relaxed text-secondary-foreground"><LockKeyhole className="h-4 w-4 shrink-0" />Mode local : vos comptes et vos données restent dans le stockage de ce navigateur.</div>
+      <div className="mb-5 flex gap-3 rounded-xl bg-secondary p-4 text-xs leading-relaxed text-secondary-foreground"><LockKeyhole className="h-4 w-4 shrink-0" />Connexion sécurisée par Supabase.</div>
       <form onSubmit={submit} className="space-y-4">
-        {mode === "up" && <><div className="rounded-xl border border-border bg-secondary/60 p-4 text-xs leading-relaxed"><p className="font-semibold">Vos données et leur utilisation</p><p className="mt-2">Sunrise utilise votre nom et votre email pour créer et gérer votre compte. Pour préparer votre accompagnement, vous pourrez ensuite fournir vos coordonnées, identité, passeport, motif de venue, plan de voyage et besoins selon le pack choisi. Ces informations servent au suivi de votre dossier et seront accessibles à vous, à l’équipe administrative avant attribution, puis au traitant assigné et au super-administrateur. Cette version conserve les données dans le stockage local de ce navigateur.</p></div><label className="flex items-start gap-3 text-sm"><input name="consent" type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1 accent-primary"/><span>J’autorise Sunrise Ltd à utiliser mes données de compte et les informations que je fournirai pour préparer et traiter mon dossier selon le pack choisi.</span></label></>}
+        {mode === "up" && <><div className="rounded-xl border border-border bg-secondary/60 p-4 text-xs leading-relaxed"><p className="font-semibold">Vos données et leur utilisation</p><p className="mt-2">Sunrise utilise votre nom et votre email pour créer et gérer votre compte. Pour préparer votre accompagnement, vous pourrez ensuite fournir vos coordonnées, identité, passeport, motif de venue, plan de voyage et besoins selon le pack choisi. Ces informations servent au suivi de votre dossier et sont conservées de manière sécurisée dans Supabase. Leur accès est limité selon votre rôle et les règles de sécurité de la plateforme.</p></div><label className="flex items-start gap-3 text-sm"><input name="consent" type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} className="mt-1 accent-primary"/><span>J’autorise Sunrise Ltd à utiliser mes données de compte et les informations que je fournirai pour préparer et traiter mon dossier selon le pack choisi.</span></label></>}
         <fieldset disabled={mode === "up" && !consent} className="space-y-4 disabled:opacity-50">
           {mode === "up" && <label className="block text-sm font-semibold">Nom complet<input name="name" required minLength={2} className={field} maxLength={100} /></label>}
           <label className="block text-sm font-semibold">Email<input name="email" type="email" required className={field} /></label>

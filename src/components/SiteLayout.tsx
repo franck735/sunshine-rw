@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Download, Menu, Moon, Sun, X } from "lucide-react";
 import { BRAND } from "@/lib/data";
 import { useAuth } from "@/hooks/use-auth";
-import { localPlatform } from "@/lib/local-platform";
+import { supabase } from "@/integrations/supabase/client";
 import { usePreferences, type Language } from "@/lib/preferences";
 
 const nav = [
@@ -106,7 +106,7 @@ export function SiteHeader() {
     setOpen(false);
     await qc.cancelQueries();
     qc.clear();
-    await localPlatform.signOut();
+    await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   }
   return (

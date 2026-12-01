@@ -113,7 +113,7 @@ function ContactRequests() {
   const filtered = data.filter((r) => `${r.full_name} ${r.email} ${r.country ?? ""} ${r.profile_type ?? ""} ${r.pack ?? ""} ${r.message ?? ""}`.toLowerCase().includes(search.toLowerCase()));
   return <>
     <div className="flex flex-wrap items-end justify-between gap-4"><SectionTitle eyebrow="Formulaire public · Parlez-nous de votre projet" title="Messages reçus"/><WorkspaceSearch value={search} onChange={setSearch} placeholder="Rechercher un message…"/></div>
-    <div className="mt-5 rounded-xl border border-border bg-secondary/60 p-4 text-sm text-muted-foreground">Les demandes envoyées depuis le formulaire sont conservées dans le stockage local de ce navigateur. En mode local, elles ne se synchronisent pas avec les demandes enregistrées sur d’autres appareils.</div>
+    <div className="mt-5 rounded-xl border border-border bg-secondary/60 p-4 text-sm text-muted-foreground">Les demandes reçues sont enregistrées dans la base sécurisée Sunrise.</div>
     <p className="mt-5 text-sm text-muted-foreground">{data.filter((r) => !r.handled).length} message(s) à traiter · {data.length} au total</p>
     <div className="mt-3 space-y-4">{filtered.length ? filtered.map((r) => <article key={r.id} className={`rounded-2xl border border-border bg-card p-5 md:p-6 ${r.handled ? "opacity-70" : "shadow-card"}`}>
       <div className="flex flex-wrap items-start justify-between gap-4">
